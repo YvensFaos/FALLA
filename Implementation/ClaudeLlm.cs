@@ -31,10 +31,10 @@ namespace FALLA.Implementation
     [Serializable]
     internal class ClaudeContent
     {
-        public string type;      // "text" | "thinking" | "redacted_thinking"
-        public string text;      // set only when type == "text"
-        public string thinking;  // set only when type == "thinking"
-        public string signature; // set only when type == "thinking"
+        public string type;
+        public string text;
+        public string thinking;
+        public string signature;
     }
 
     [Serializable]
@@ -73,7 +73,7 @@ namespace FALLA.Implementation
                     new { role = "user", content }
                 },
                 max_tokens = MaxOutputTokens,
-                output_config = new { effort = "low" }, 
+                output_config = new { effort = config.effort }, 
             };
 
             var llmGenericResponse = await AttemptRequest(() =>
@@ -130,7 +130,7 @@ namespace FALLA.Implementation
         public static LlmConfig GetDefaultConfig()
         {
             var defaultClaude =
-                new LlmConfig("", "", "https://api.anthropic.com/v1/messages", "claude-sonnet-4-5-20250929")
+                new LlmConfig("", "", "https://api.anthropic.com/v1/messages", "claude-sonnet-5-5")
                 {
                     version = "2023-06-01",
                 };

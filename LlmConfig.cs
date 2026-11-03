@@ -24,6 +24,7 @@ namespace FALLA
         public int maxOutputTokens = 4096;
         public bool local = false;
         public string version;
+        public string effort = "low";
 
         public LlmConfig(string apiKeyIdentifier, string apiKeyFile, string apiUrl, string model)
         {
@@ -48,7 +49,8 @@ namespace FALLA
             topP = topP,
             maxOutputTokens = maxOutputTokens,
             local = local,
-            version = version
+            version = version,
+            effort = effort
         };
     }
 }
