@@ -31,8 +31,10 @@ namespace FALLA.Implementation
     [Serializable]
     internal class ClaudeContent
     {
-        public string type;
-        public string text;
+        public string type;      // "text" | "thinking" | "redacted_thinking"
+        public string text;      // set only when type == "text"
+        public string thinking;  // set only when type == "thinking"
+        public string signature; // set only when type == "thinking"
     }
 
     [Serializable]
@@ -43,6 +45,7 @@ namespace FALLA.Implementation
         public string role;
         public ClaudeContent[] content;
         public string model;
+        [JsonProperty("stop_reason")] public string stopReason;
     }
 
     public class ClaudeLlm : BaseLlm
@@ -69,8 +72,8 @@ namespace FALLA.Implementation
                 {
                     new { role = "user", content }
                 },
-                temperature = Temperature,
-                max_tokens = MaxOutputTokens
+                max_tokens = MaxOutputTokens,
+                output_config = new { effort = "low" }, 
             };
 
             var llmGenericResponse = await AttemptRequest(() =>
@@ -97,25 +100,31 @@ namespace FALLA.Implementation
 
             var result = llmGenericResponse.response;
             var response = JsonConvert.DeserializeObject<ClaudeResponse>(result);
-            if (response.content is not { Length: > 0 } && response.content[0].text != null)
+
+            if (response?.content is not { Length: > 0 })
             {
                 return new LlmGenericResponse(result, false);
             }
 
-            var claudeMessage = response.content[0].text;
-            if (claudeMessage == null)
+            string textResult = null;
+            if (response.stopReason == "max_tokens")
+            {
+                return new LlmGenericResponse(result, false);
+            }
+            foreach (var block in response.content)
+            {
+                if (block.type != "text" || block.text == null) continue;
+                textResult = block.text;
+                break;
+            }
+
+            if (string.IsNullOrEmpty(textResult))
             {
                 return new LlmGenericResponse(result, false);
             }
 
-            var claudeContentResult = "";
             ClearThinkingCache();
-            foreach (var claudeContent in response.content)
-            {
-                claudeContentResult = claudeContent.text;
-            }
-
-            return new LlmGenericResponse(claudeContentResult, true);
+            return new LlmGenericResponse(textResult, true);
         }
 
         public static LlmConfig GetDefaultConfig()
