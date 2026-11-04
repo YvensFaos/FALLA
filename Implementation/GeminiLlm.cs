@@ -141,6 +141,11 @@ namespace FALLA.Implementation
                 return new LlmGenericResponse(llmGenericResponse.response, false);
             }
 
+            if (response.candidates[0] == null || response.candidates[0].content == null ||
+                response.candidates[0].content.parts == null)
+            {
+                return new LlmGenericResponse(llmGenericResponse.response, false);
+            }
             var generatedText = response.candidates[0].content.parts[0].text;
             return new LlmGenericResponse(generatedText, true);
         }
