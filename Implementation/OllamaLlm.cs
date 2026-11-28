@@ -64,15 +64,14 @@ namespace FALLA.Implementation
             var requestBody = new Dictionary<string, object>
             {
                 { "model", config.model },
-                {
-                    "messages", new[]
-                    {
-                        new { role = "user", content }
-                    }
-                },
-                { "temperature", Temperature },
-                { "max_tokens", MaxOutputTokens },
-                { "stream", false }
+                { "messages", new[] { new { role = "user", content } } },
+                { "stream", false },
+                { "think", false },
+                { "format", "json" },
+                { "options", new Dictionary<string, object> {
+                    { "temperature", Temperature },
+                    { "num_predict", MaxOutputTokens }
+                }}
             };
 
             var llmGenericResponse = await AttemptRequest(() =>
