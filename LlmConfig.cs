@@ -25,7 +25,8 @@ namespace FALLA
         public bool local = false;
         public string version;
         public string effort = "low";
-
+        public string responseType = "json";
+        
         public LlmConfig(string apiKeyIdentifier, string apiKeyFile, string apiUrl, string model)
         {
             this.apiKeyIdentifier = apiKeyIdentifier;

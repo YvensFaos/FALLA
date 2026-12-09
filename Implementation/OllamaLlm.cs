@@ -12,24 +12,32 @@ namespace FALLA.Implementation
         [Serializable]
         internal class OllamaResponse
         {
+            // chat/completions shape
             public string id;
+            public long created;
+            public OllamaChoices[] choices;
+            public OllamaMessage message;
+            
+            // native generate shape
+            public string response;
+            public string thinking;
+            
+            public string model;
             public bool done;
             [JsonProperty("done_reason")] public string doneReason;
-            public long created;
-            public string model;
-            public OllamaChoices[] choices;
             [JsonProperty("created_at")] public string createdAt;
-            public OllamaMessage message;
             [JsonProperty("total_duration")] public long totalDuration;
             [JsonProperty("load_duration")] public long loadDuration;
             [JsonProperty("prompt_eval_count")] public int promptEvalCount;
-
             [JsonProperty("prompt_eval_cached_count")]
             public int promptEvalCachedCount;
-
             [JsonProperty("prompt_eval_duration")] public long promptEvalDuration;
             [JsonProperty("eval_count")] public int evalCount;
             [JsonProperty("eval_duration")] public long evalDuration;
+            
+            [JsonIgnore] public string Content =>
+                !string.IsNullOrEmpty(response) ? response :          // /api/generate
+                    message?.content ?? choices?.FirstOrDefault()?.message?.content; // /api/chat or /v1/chat/completions
         }
 
         [Serializable]
@@ -64,16 +72,16 @@ namespace FALLA.Implementation
             var requestBody = new Dictionary<string, object>
             {
                 { "model", config.model },
-                { "messages", new[] { new { role = "user", content } } },
+                { "prompt", content },
                 { "stream", false },
-                { "think", false },
-                { "format", "json" },
+                { "think", config.think },
+                // { "format", config.responseType },
                 { "options", new Dictionary<string, object> {
                     { "temperature", Temperature },
                     { "num_predict", MaxOutputTokens }
                 }}
             };
-
+  
             var llmGenericResponse = await AttemptRequest(() =>
             {
                 var request = new UnityWebRequest(apiUrl, "POST");
@@ -93,22 +101,9 @@ namespace FALLA.Implementation
 
             var result = llmGenericResponse.response;
             var response = JsonConvert.DeserializeObject<OllamaResponse>(result);
-            var messageContent = "";
-
-            var valid = response.message != null || response.choices != null;
-            if (!valid) return new LlmGenericResponse(messageContent, false);
-
-            if (response.message != null)
-            {
-                messageContent = response.message.content;
-            }
-            else if (response.choices != null)
-            {
-                messageContent =
-                    response.choices.Aggregate(messageContent, (current, choice) => current + choice.message.content);
-            }
-
-            return new LlmGenericResponse(messageContent, true);
+            var messageContent = response.Content;
+            var valid = response.Content != null;
+            return !valid ? new LlmGenericResponse(messageContent, false) : new LlmGenericResponse(response.Content, true);
         }
 
         public static LlmConfig GetDefaultConfig()
