@@ -52,7 +52,7 @@ namespace FALLA.Implementation
     internal class GeminiGenerationConfig
     {
         public float temperature;
-        public int topP;
+        public float topP;
         public int topK;
         public int maxOutputTokens;
         public List<string> stopSequences;

@@ -60,6 +60,26 @@ namespace FALLA.Implementation
                 { "max_tokens", MaxOutputTokens },
                 { "stream", false }
             };
+
+            if (!config.excludeReasoning)
+            {
+                var reasoning = new Dictionary<string, object>();
+                if (!config.think)
+                {
+                    reasoning["enabled"] = false;
+                }
+                else
+                {
+                    reasoning["enabled"] = true;
+                    reasoning["effort"] = config.effort;
+                    if (config.reasoningMaxTokens > 0)
+                    {
+                        reasoning["max_tokens"] = config.reasoningMaxTokens;
+                    }
+                }
+                requestBody["reasoning"] = reasoning;
+            }
+           
             if (StopSequences.Count > 0)
             {
                 requestBody.Add("stop", StopSequences);

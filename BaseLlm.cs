@@ -22,7 +22,7 @@ namespace FALLA
 
         protected float Temperature { get; set; }
         protected int TopK { get; set; }
-        protected int TopP { get; }
+        protected float TopP { get; }
         protected int MaxOutputTokens { get; }
         protected List<string> StopSequences { get; }
 

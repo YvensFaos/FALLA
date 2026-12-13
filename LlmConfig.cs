@@ -20,12 +20,14 @@ namespace FALLA
         public bool think = false;
         public float temperature = 0.2f;
         public int topK = 40;
-        public int topP = 1;
+        public float topP = 1.0f;
         public int maxOutputTokens = 4096;
         public bool local = false;
         public string version;
         public string effort = "low";
         public string responseType = "json";
+        public int reasoningMaxTokens = 0;
+        public bool excludeReasoning = true;
         
         public LlmConfig(string apiKeyIdentifier, string apiKeyFile, string apiUrl, string model)
         {
